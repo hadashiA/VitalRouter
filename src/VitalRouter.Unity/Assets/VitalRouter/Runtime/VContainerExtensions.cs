@@ -57,7 +57,7 @@ namespace VitalRouter.VContainer
             return containerBuilder.RegisterComponent(instance);
         }
 
-        public RegistrationBuilder MapComponentOnNewGameObject<T>() where T : UnityEngine.Component
+        public ComponentRegistrationBuilder MapComponentOnNewGameObject<T>() where T : UnityEngine.Component
         {
             MapRoutesInfos.Add(MapRoutesInfo.Analyze(typeof(T)));
             return containerBuilder.RegisterComponentOnNewGameObject<T>(Lifetime.Singleton);
