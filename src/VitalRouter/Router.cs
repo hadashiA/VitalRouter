@@ -258,6 +258,21 @@ public sealed partial class Router : ICommandPublisher, ICommandSubscribable, ID
     }
 
     /// <summary>
+    /// Returns this router to its initial state: all subscribers and filters are removed,
+    /// and child routers created by <see cref="WithFilter"/> are detached.
+    /// </summary>
+    /// <remarks>
+    /// Unlike <see cref="Dispose"/>, the router is intended to be reused afterwards.
+    /// Detached child routers no longer receive commands published on this router.
+    /// </remarks>
+    public void Reset()
+    {
+        UnsubscribeAll();
+        RemoveAllFilters();
+        childRouters.Clear();
+    }
+
+    /// <summary>
     /// Returns a derived child router that owns the given filter.
     /// </summary>
     /// <remarks>

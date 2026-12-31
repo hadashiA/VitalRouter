@@ -180,6 +180,40 @@ public class RouterTest
         Assert.That(errorHandler.Exception, Is.InstanceOf<TestException>());
     }
 
+    [Test]
+    public async Task Reset()
+    {
+        var router = new Router();
+        var interceptor = new TestInterceptor();
+        var childInterceptor = new TestInterceptor();
+        var subscriber = new TestSubscriber();
+        var asyncSubscriber = new TestAsyncSubscriber();
+        var childSubscriber = new TestSubscriber();
+        var anonymousCalls = 0;
+
+        router.Subscribe(subscriber);
+        router.Subscribe(asyncSubscriber);
+        router.Subscribe<TestCommand1>((_, _) => anonymousCalls++);
+        router.AddFilter(interceptor);
+        router.WithFilter(childInterceptor).Subscribe(childSubscriber);
+
+        router.Reset();
+        await router.PublishAsync(new TestCommand1());
+
+        Assert.That(subscriber.Calls, Is.Zero);
+        Assert.That(asyncSubscriber.Calls, Is.Zero);
+        Assert.That(anonymousCalls, Is.Zero);
+        Assert.That(interceptor.Calls, Is.Zero);
+        Assert.That(childInterceptor.Calls, Is.Zero);
+        Assert.That(childSubscriber.Calls, Is.Zero);
+        Assert.That(router.HasFilter(), Is.False);
+
+        // The router stays usable.
+        router.Subscribe(subscriber);
+        await router.PublishAsync(new TestCommand1());
+        Assert.That(subscriber.Calls, Is.EqualTo(1));
+    }
+
     // Regression for https://github.com/hadashiA/VitalRouter/issues/138
     [Test]
     public async Task WithFilterSubscribeReceivesPublishFromParent()
